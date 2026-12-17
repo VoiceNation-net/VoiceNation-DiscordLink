@@ -41,17 +41,18 @@ public final class ModalListener extends ListenerAdapter {
             return;
         }
         if (event.getGuild() == null || !event.getGuild().getId().equals(config.guildId())) {
-            event.reply("Diese Verknüpfung ist auf diesem Server nicht verfügbar.").setEphemeral(true).queue();
+            event.reply("This account-linking action isn't available on this server.")
+                    .setEphemeral(true).queue();
             return;
         }
 
-        TextInput code = TextInput.create("code", "6-stelliger Code", TextInputStyle.SHORT)
-                .setPlaceholder("Zum Beispiel: A7K3MP")
+        TextInput code = TextInput.create("code", "6-digit code", TextInputStyle.SHORT)
+                .setPlaceholder("Example: A7K3MP")
                 .setMinLength(6)
                 .setMaxLength(6)
                 .setRequired(true)
                 .build();
-        Modal modal = Modal.create("link_modal", "Minecraft Account verknüpfen")
+        Modal modal = Modal.create("link_modal", "Link Minecraft account")
                 .addComponents(ActionRow.of(code))
                 .build();
         event.replyModal(modal).queue();
@@ -63,7 +64,8 @@ public final class ModalListener extends ListenerAdapter {
             return;
         }
         if (event.getGuild() == null || !event.getGuild().getId().equals(config.guildId())) {
-            event.reply("Diese Verknüpfung ist auf diesem Server nicht verfügbar.").setEphemeral(true).queue();
+            event.reply("This account-linking action isn't available on this server.")
+                    .setEphemeral(true).queue();
             return;
         }
 
@@ -83,7 +85,7 @@ public final class ModalListener extends ListenerAdapter {
                 .whenComplete((linked, error) -> {
                     if (error != null) {
                         logger.error("Could not save Discord account link for Minecraft UUID {}.", linkCode.playerId(), error);
-                        hook.editOriginal("Die Verknüpfung konnte wegen eines internen Fehlers nicht gespeichert werden.").queue();
+                        hook.editOriginal("We couldn't save the account link because of an internal error.").queue();
                         return;
                     }
                     if (!linked) {
@@ -97,7 +99,8 @@ public final class ModalListener extends ListenerAdapter {
                             ? guild.getRoleById(config.verifiedRoleId()) : null;
                     if (member == null || verifiedRole == null) {
                         logger.error("Could not assign verified role: member or configured role is unavailable.");
-                        hook.editOriginal("Account verknüpft, aber die Verifizierungsrolle konnte nicht vergeben werden. Bitte kontaktiere das Team.").queue();
+                        hook.editOriginal("Your account was linked, but we couldn't assign the verified role. "
+                                + "Please contact the team.").queue();
                         rankSync.sync(linkCode.playerId());
                         return;
                     }
@@ -109,7 +112,8 @@ public final class ModalListener extends ListenerAdapter {
                             failure -> {
                                 logger.error("Could not assign verified role to Discord user {}.", discordId, failure);
                                 rankSync.sync(linkCode.playerId());
-                                hook.editOriginal("Account verknüpft, aber die Verifizierungsrolle konnte nicht vergeben werden. Bitte kontaktiere das Team.").queue();
+                                hook.editOriginal("Your account was linked, but we couldn't assign the verified role. "
+                                        + "Please contact the team.").queue();
                             });
                 }));
     }

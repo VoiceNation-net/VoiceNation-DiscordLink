@@ -17,11 +17,11 @@ import java.util.Map;
 public final class PluginConfig {
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
     private static final String DEFAULT_CODE_INSTRUCTIONS = "<gray><newline>"
-            + "<green>1.</green> Klicke oben auf den Code, um ihn zu kopieren.<newline>"
-            + "<green>2.</green> Klicke auf Discord im Verknüpfungs-Kanal auf "
-            + "<yellow>Account verknüpfen</yellow>.<newline>"
-            + "<green>3.</green> Gib den Code im Fenster ein. Er ist "
-            + "<yellow>%time%</yellow> gültig (maximal 5 Minuten).</gray>";
+            + "<green>1.</green> Click the code above to copy it.<newline>"
+            + "<green>2.</green> In the Discord linking channel, click "
+            + "<#E03CE0>Link account</#E03CE0>.<newline>"
+            + "<green>3.</green> Enter the code in the dialog. It is valid for "
+            + "<#E03CE0>%time%</#E03CE0> (up to 5 minutes).</gray>";
 
     private final String botToken;
     private final String guildId;
@@ -33,11 +33,11 @@ public final class PluginConfig {
     private final Map<String, String> messages;
 
     private PluginConfig(Map<String, Object> values) {
-        botToken = value(values, "bot-token", "DEIN_BOT_TOKEN");
-        guildId = value(values, "guild-id", "DEINE_DISCORD_SERVER_ID");
-        linkChannelId = value(values, "link-channel-id", "KANAL_ID_FUER_VERLINKUNGS_EMBED");
-        chatChannelId = value(values, "chat-channel-id", "KANAL_ID_FUER_INGAME_CHAT");
-        verifiedRoleId = value(values, "verified-role-id", "ROLLEN_ID_FUER_VERIFIZIERTE_SPIELER");
+        botToken = value(values, "bot-token", "YOUR_BOT_TOKEN");
+        guildId = value(values, "guild-id", "YOUR_DISCORD_SERVER_ID");
+        linkChannelId = value(values, "link-channel-id", "YOUR_LINK_CHANNEL_ID");
+        chatChannelId = value(values, "chat-channel-id", "YOUR_CHAT_CHANNEL_ID");
+        verifiedRoleId = value(values, "verified-role-id", "YOUR_VERIFIED_ROLE_ID");
         inviteUrl = value(values, "discord-invite-url", "https://discord.voicenation.net");
         rankMappings = stringMap(values.get("rank-mappings"));
         messages = stringMap(values.get("messages"));
@@ -100,7 +100,7 @@ public final class PluginConfig {
         if (key.equals("code-instructions")) {
             return messages.getOrDefault(key, DEFAULT_CODE_INSTRUCTIONS);
         }
-        return messages.getOrDefault(key, "<red>Es ist ein Fehler aufgetreten.</red>");
+        return messages.getOrDefault(key, "<red>An error occurred.</red>");
     }
 
     public String plainMessage(String key) {

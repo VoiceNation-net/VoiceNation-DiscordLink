@@ -69,7 +69,7 @@ public final class BotManager extends ListenerAdapter implements AutoCloseable {
     }
 
     private boolean isPlaceholder(String value) {
-        return value == null || value.isBlank() || value.startsWith("DEIN_");
+        return value == null || value.isBlank() || value.startsWith("YOUR_");
     }
 
     public boolean isUnavailable() {
@@ -139,13 +139,13 @@ public final class BotManager extends ListenerAdapter implements AutoCloseable {
         }
 
         EmbedBuilder embed = new EmbedBuilder()
-                .setTitle("Minecraft-Account verknüpfen")
-                .setDescription("Gib ingame **/discord link** ein und trage den angezeigten sechsstelligen Code hier ein.")
-                .setColor(new Color(71, 191, 111))
-                .setFooter("VoiceNation • Sichere Account-Verknüpfung");
+                .setTitle("Link your Minecraft account")
+                .setDescription("Run **/discord link** in Minecraft, then enter the six-digit code below.")
+                .setColor(new Color(0xE03CE0))
+                .setFooter("VoiceNation • Secure account linking");
         MessageCreateData message = new MessageCreateBuilder()
                 .setEmbeds(embed.build())
-                .setActionRow(Button.success(LINK_BUTTON_ID, "Account verknüpfen"))
+                .setActionRow(Button.success(LINK_BUTTON_ID, "Link account"))
                 .build();
         return channel.sendMessage(message).submit().thenApply(ignored -> null);
     }

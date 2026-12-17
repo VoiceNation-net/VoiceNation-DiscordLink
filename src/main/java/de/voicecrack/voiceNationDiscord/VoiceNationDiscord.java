@@ -30,7 +30,7 @@ import java.time.Duration;
 @Plugin(
         id = "voicenation-discord",
         name = "VoiceNation Discord",
-        version = "0.1.3",
+        version = "1.0.0",
         dependencies = {
                 @Dependency(id = "luckperms"),
                 @Dependency(id = "carbonchat", optional = true)

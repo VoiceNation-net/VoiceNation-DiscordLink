@@ -9,6 +9,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
 import org.slf4j.Logger;
@@ -40,15 +41,15 @@ public final class DiscordCommand implements SimpleCommand {
         String[] arguments = invocation.arguments();
         if (arguments.length == 0) {
             Component invite = MINI_MESSAGE.deserialize(
-                            "<gray>Besuche den offiziellen <blue><bold>VoiceNation-Discord</bold></blue>: </gray>")
+                            "<gray>Join the official <gradient:#E03CE0:#9C1FB8><b>VoiceNation</b></gradient> Discord: </gray>")
                     .append(MINI_MESSAGE.deserialize(
-                                    "<aqua><underlined>discord.voicenation.net</underlined></aqua>")
+                                    "<#E03CE0><underlined>discord.voicenation.net</underlined></#E03CE0>")
                             .clickEvent(ClickEvent.openUrl(config.inviteUrl()))
                             .hoverEvent(HoverEvent.showText(MINI_MESSAGE.deserialize(
-                                    "<yellow>Klicke, um den Discord-Server zu öffnen</yellow>"))))
+                                    "<#E03CE0>Click to open the Discord server</#E03CE0>"))))
                     .append(MINI_MESSAGE.deserialize(
-                            "<newline><gray>Verknüpfe deinen Account mit <yellow>/discord link</yellow>, "
-                                    + "um deine Ränge zu synchronisieren und im Discord-Chat mitzuschreiben.</gray>"));
+                            "<newline><gray>Link your account with <#E03CE0>/discord link</#E03CE0> "
+                                    + "to sync your ranks and chat on Discord.</gray>"));
             sendPadded(invocation.source(), invite);
             return;
         }
@@ -57,7 +58,7 @@ public final class DiscordCommand implements SimpleCommand {
             case "link" -> link(invocation);
             case "unlink" -> unlink(invocation);
             case "panel" -> sendPanel(invocation);
-            default -> invocation.source().sendMessage(Component.text("Verwendung: /discord [link|unlink|panel]",
+            default -> invocation.source().sendMessage(Component.text("Usage: /discord [link|unlink|panel]",
                     NamedTextColor.GRAY));
         }
     }
@@ -84,9 +85,10 @@ public final class DiscordCommand implements SimpleCommand {
             CodeCacheManager.LinkCode linkCode = codeCache.getOrCreate(player.getUniqueId(), player.getUsername());
             String code = linkCode.code();
             Component codeComponent = Component.text(code)
+                    .color(TextColor.color(0xE03CE0))
                     .clickEvent(ClickEvent.copyToClipboard(code))
                     .hoverEvent(HoverEvent.showText(MINI_MESSAGE.deserialize(
-                            "<green>Klicke, um den Code zu kopieren</green>")));
+                            "<green>Click to copy the code</green>")));
             long remainingNanos = codeCache.remainingNanos(linkCode);
             long seconds = remainingNanos == 0 ? 0
                     : TimeUnit.NANOSECONDS.toSeconds(remainingNanos - 1) + 1;
@@ -101,12 +103,12 @@ public final class DiscordCommand implements SimpleCommand {
         long minutes = remainingSeconds / 60;
         long seconds = remainingSeconds % 60;
         if (minutes == 0 && seconds == 0) {
-            return "weniger als 1 Sekunde";
+            return "less than 1 second";
         }
         if (minutes == 0) {
-            return seconds + " Sek.";
+            return seconds + " sec";
         }
-        return seconds == 0 ? minutes + " Min." : minutes + " Min. " + seconds + " Sek.";
+        return seconds == 0 ? minutes + " min" : minutes + " min " + seconds + " sec";
     }
 
     private void unlink(Invocation invocation) {
@@ -151,7 +153,8 @@ public final class DiscordCommand implements SimpleCommand {
 
     private void sendPanel(Invocation invocation) {
         if (!invocation.source().hasPermission("voicenation.discord.admin")) {
-            invocation.source().sendMessage(Component.text("Dazu hast du keine Berechtigung.", NamedTextColor.RED));
+            invocation.source().sendMessage(Component.text("You don't have permission to do that.",
+                    NamedTextColor.RED));
             return;
         }
         if (botManager.isUnavailable()) {

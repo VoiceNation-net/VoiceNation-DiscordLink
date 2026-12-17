@@ -15,6 +15,7 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.luckperms.api.LuckPerms;
@@ -138,7 +139,7 @@ public final class ChatListener extends ListenerAdapter {
         if (messageContent.length() > 2000) {
             messageContent = messageContent.substring(0, 2000);
         }
-        Component message = Component.text("[Discord] ", NamedTextColor.BLUE)
+        Component message = Component.text("[Discord] ", TextColor.color(0xE03CE0))
                 .append(Component.text(account.minecraftName() + ": ", NamedTextColor.GRAY))
                 .append(Component.text(messageContent, NamedTextColor.WHITE));
         server.getAllPlayers().forEach(player -> player.sendMessage(message));
@@ -254,7 +255,7 @@ public final class ChatListener extends ListenerAdapter {
         EmbedBuilder embed = new EmbedBuilder()
                 .setAuthor(username, null, avatarUrl(playerId))
                 .setDescription(content)
-                .setColor(new Color(75, 135, 220));
+                .setColor(new Color(0xE03CE0));
         channel.sendMessageEmbeds(embed.build()).setAllowedMentions(List.of()).queue(
                 ignored -> {
                 },
