@@ -3,6 +3,7 @@ package de.voicecrack.voiceNationDiscord.discord;
 import de.voicecrack.voiceNationDiscord.config.PluginConfig;
 import de.voicecrack.voiceNationDiscord.database.Database;
 import de.voicecrack.voiceNationDiscord.database.LinkedAccount;
+import de.voicecrack.voiceNationDiscord.utils.InGameMessageFormatter;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.player.PlayerChatEvent;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -139,9 +140,10 @@ public final class ChatListener extends ListenerAdapter {
         if (messageContent.length() > 2000) {
             messageContent = messageContent.substring(0, 2000);
         }
-        Component message = Component.text("[Discord] ", TextColor.color(0xE03CE0))
-                .append(Component.text(account.minecraftName() + ": ", NamedTextColor.GRAY))
-                .append(Component.text(messageContent, NamedTextColor.WHITE));
+        Component message = InGameMessageFormatter.withPrefix(
+                Component.text("[Discord] ", TextColor.color(0xE03CE0))
+                        .append(Component.text(account.minecraftName() + ": ", NamedTextColor.GRAY))
+                        .append(Component.text(messageContent, NamedTextColor.WHITE)));
         server.getAllPlayers().forEach(player -> player.sendMessage(message));
     }
 

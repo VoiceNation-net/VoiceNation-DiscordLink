@@ -4,6 +4,8 @@ import de.voicecrack.voiceNationDiscord.config.PluginConfig;
 import de.voicecrack.voiceNationDiscord.database.Database;
 import de.voicecrack.voiceNationDiscord.discord.BotManager;
 import de.voicecrack.voiceNationDiscord.utils.CodeCacheManager;
+import de.voicecrack.voiceNationDiscord.utils.InGameMessageFormatter;
+import com.velocitypowered.api.command.CommandSource;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
@@ -41,7 +43,7 @@ public final class DiscordCommand implements SimpleCommand {
         String[] arguments = invocation.arguments();
         if (arguments.length == 0) {
             Component invite = MINI_MESSAGE.deserialize(
-                            "<gray>Join the official <gradient:#E03CE0:#9C1FB8><b>VoiceNation</b></gradient> Discord: </gray>")
+                            "<gray>Join the official <gradient:#E03CE0:#9C1FB8>VoiceNation</gradient> Discord: </gray>")
                     .append(MINI_MESSAGE.deserialize(
                                     "<#E03CE0><underlined>discord.voicenation.net</underlined></#E03CE0>")
                             .clickEvent(ClickEvent.openUrl(config.inviteUrl()))
@@ -58,7 +60,7 @@ public final class DiscordCommand implements SimpleCommand {
             case "link" -> link(invocation);
             case "unlink" -> unlink(invocation);
             case "panel" -> sendPanel(invocation);
-            default -> invocation.source().sendMessage(Component.text("Usage: /discord [link|unlink|panel]",
+            default -> sendMessage(invocation.source(), Component.text("Usage: /discord [link|unlink|panel]",
                     NamedTextColor.GRAY));
         }
     }
@@ -147,26 +149,30 @@ public final class DiscordCommand implements SimpleCommand {
 
     private void sendPadded(com.velocitypowered.api.command.CommandSource source, Component message) {
         source.sendMessage(Component.empty());
-        source.sendMessage(message);
+        sendMessage(source, message);
         source.sendMessage(Component.empty());
+    }
+
+    private void sendMessage(CommandSource source, Component message) {
+        source.sendMessage(source instanceof Player ? InGameMessageFormatter.withPrefix(message) : message);
     }
 
     private void sendPanel(Invocation invocation) {
         if (!invocation.source().hasPermission("voicenation.discord.admin")) {
-            invocation.source().sendMessage(Component.text("You don't have permission to do that.",
+            sendMessage(invocation.source(), Component.text("You don't have permission to do that.",
                     NamedTextColor.RED));
             return;
         }
         if (botManager.isUnavailable()) {
-            invocation.source().sendMessage(config.message("discord-unavailable"));
+            sendMessage(invocation.source(), config.message("discord-unavailable"));
             return;
         }
         botManager.sendPanel().whenComplete((ignored, error) -> {
             if (error != null) {
                 logger.error("Could not send Discord linking panel.", error);
-                invocation.source().sendMessage(config.message("panel-error"));
+                sendMessage(invocation.source(), config.message("panel-error"));
             } else {
-                invocation.source().sendMessage(config.message("panel-sent"));
+                sendMessage(invocation.source(), config.message("panel-sent"));
             }
         });
     }
@@ -175,7 +181,7 @@ public final class DiscordCommand implements SimpleCommand {
         if (invocation.source() instanceof Player player) {
             return player;
         }
-        invocation.source().sendMessage(config.message("player-only"));
+        sendMessage(invocation.source(), config.message("player-only"));
         return null;
     }
 

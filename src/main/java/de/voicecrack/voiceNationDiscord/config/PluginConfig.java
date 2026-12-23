@@ -11,7 +11,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public final class PluginConfig {
@@ -27,6 +30,8 @@ public final class PluginConfig {
     private final String guildId;
     private final String linkChannelId;
     private final String chatChannelId;
+    private final String reportChannelId;
+    private final List<String> staffRoleIds;
     private final String verifiedRoleId;
     private final String inviteUrl;
     private final Map<String, String> rankMappings;
@@ -37,6 +42,8 @@ public final class PluginConfig {
         guildId = value(values, "guild-id", "YOUR_DISCORD_SERVER_ID");
         linkChannelId = value(values, "link-channel-id", "YOUR_LINK_CHANNEL_ID");
         chatChannelId = value(values, "chat-channel-id", "YOUR_CHAT_CHANNEL_ID");
+        reportChannelId = value(values, "report-channel-id", "YOUR_REPORT_CHANNEL_ID");
+        staffRoleIds = stringList(values.get("staff-role-ids"));
         verifiedRoleId = value(values, "verified-role-id", "YOUR_VERIFIED_ROLE_ID");
         inviteUrl = value(values, "discord-invite-url", "https://discord.voicenation.net");
         rankMappings = stringMap(values.get("rank-mappings"));
@@ -56,19 +63,41 @@ public final class PluginConfig {
         }
 
         Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()));
-        try (InputStream input = Files.newInputStream(configFile)) {
-            Object loaded = yaml.load(input);
-            if (!(loaded instanceof Map<?, ?> source)) {
-                throw new IOException("config.yml must contain a YAML mapping");
-            }
-            Map<String, Object> values = new LinkedHashMap<>();
-            source.forEach((key, value) -> {
-                if (key instanceof String stringKey) {
-                    values.put(stringKey, value);
-                }
-            });
-            return new PluginConfig(values);
+        String configContents = Files.readString(configFile, StandardCharsets.UTF_8);
+        Object loaded = yaml.load(configContents);
+        if (!(loaded instanceof Map<?, ?> source)) {
+            throw new IOException("config.yml must contain a YAML mapping");
         }
+        Map<String, Object> values = new LinkedHashMap<>();
+        source.forEach((key, value) -> {
+            if (key instanceof String stringKey) {
+                values.put(stringKey, value);
+            }
+        });
+        migrateReportSettings(configFile, source, values);
+        return new PluginConfig(values);
+    }
+
+    private static void migrateReportSettings(Path configFile, Map<?, ?> source,
+                                              Map<String, Object> values) throws IOException {
+        StringBuilder additions = new StringBuilder();
+        if (!source.containsKey("report-channel-id")) {
+            additions.append("report-channel-id: \"YOUR_REPORT_CHANNEL_ID\"\n");
+            values.put("report-channel-id", "YOUR_REPORT_CHANNEL_ID");
+        }
+        if (!source.containsKey("staff-role-ids")) {
+            additions.append("staff-role-ids:\n")
+                    .append("  - \"DISCORD_ROLE_ID_STAFF\"\n");
+            values.put("staff-role-ids", List.of("DISCORD_ROLE_ID_STAFF"));
+        }
+        if (additions.isEmpty()) {
+            return;
+        }
+
+        String existingConfig = Files.readString(configFile, StandardCharsets.UTF_8);
+        String separator = existingConfig.isEmpty() || existingConfig.endsWith("\n")
+                || existingConfig.endsWith("\r") ? "" : "\n";
+        Files.writeString(configFile, existingConfig + separator + additions, StandardCharsets.UTF_8);
     }
 
     private static String value(Map<String, Object> values, String key, String fallback) {
@@ -86,6 +115,20 @@ public final class PluginConfig {
             });
         }
         return Map.copyOf(result);
+    }
+
+    private static List<String> stringList(Object value) {
+        List<String> result = new ArrayList<>();
+        if (value instanceof List<?> source) {
+            for (Object item : source) {
+                if (item instanceof String string && !string.isBlank()) {
+                    result.add(string);
+                } else if (item instanceof Number number) {
+                    result.add(number.toString());
+                }
+            }
+        }
+        return List.copyOf(result);
     }
 
     public Component message(String key) {
@@ -121,6 +164,14 @@ public final class PluginConfig {
 
     public String chatChannelId() {
         return chatChannelId;
+    }
+
+    public String reportChannelId() {
+        return reportChannelId;
+    }
+
+    public List<String> staffRoleIds() {
+        return staffRoleIds;
     }
 
     public String verifiedRoleId() {

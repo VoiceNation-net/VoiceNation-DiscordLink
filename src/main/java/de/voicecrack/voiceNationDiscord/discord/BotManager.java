@@ -182,6 +182,12 @@ public final class BotManager extends ListenerAdapter implements AutoCloseable {
         return jda;
     }
 
+    public void addEventListener(Object listener) {
+        if (jda != null) {
+            jda.addEventListener(listener);
+        }
+    }
+
     public CompletableFuture<Void> readyFuture() {
         return readyFuture;
     }

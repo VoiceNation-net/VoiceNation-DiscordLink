@@ -2,6 +2,9 @@ bot-token: "YOUR_BOT_TOKEN"
 guild-id: "YOUR_DISCORD_SERVER_ID"
 link-channel-id: "YOUR_LINK_CHANNEL_ID"
 chat-channel-id: "YOUR_CHAT_CHANNEL_ID"
+report-channel-id: "YOUR_REPORT_CHANNEL_ID"
+staff-role-ids:
+  - "DISCORD_ROLE_ID_STAFF"
 verified-role-id: "YOUR_VERIFIED_ROLE_ID"
 discord-invite-url: "https://discord.voicenation.net"
 

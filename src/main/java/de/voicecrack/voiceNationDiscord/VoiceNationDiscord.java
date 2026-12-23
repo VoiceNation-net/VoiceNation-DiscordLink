@@ -15,8 +15,10 @@ import de.voicecrack.voiceNationDiscord.config.PluginConfig;
 import de.voicecrack.voiceNationDiscord.database.Database;
 import de.voicecrack.voiceNationDiscord.discord.BotManager;
 import de.voicecrack.voiceNationDiscord.discord.ChatListener;
+import de.voicecrack.voiceNationDiscord.discord.ReportReviewListener;
 import de.voicecrack.voiceNationDiscord.luckperms.RankSyncManager;
 import de.voicecrack.voiceNationDiscord.utils.CodeCacheManager;
+import de.voicecrack.voiceNationCore.api.VoiceNationCoreAPI;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.event.EventSubscription;
@@ -30,9 +32,10 @@ import java.time.Duration;
 @Plugin(
         id = "voicenation-discord",
         name = "VoiceNation Discord",
-        version = "1.0.0",
+        version = "1.1.0",
         dependencies = {
                 @Dependency(id = "luckperms"),
+                @Dependency(id = "voicenation-core", optional = true),
                 @Dependency(id = "carbonchat", optional = true)
         }
 )
@@ -47,6 +50,8 @@ public final class VoiceNationDiscord {
     private AutoCloseable carbonChatBridge;
     private EventSubscription<UserDataRecalculateEvent> luckPermsSubscription;
     private ScheduledTask cleanupTask;
+    private VoiceNationCoreAPI voiceNationCoreAPI;
+    private ReportReviewListener reportReviewListener;
 
     @Inject
     public VoiceNationDiscord(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
@@ -59,6 +64,9 @@ public final class VoiceNationDiscord {
     public void onProxyInitialization(ProxyInitializeEvent event) {
         try {
             PluginConfig config = PluginConfig.load(dataDirectory);
+            boolean reportChannelConfigured = config.reportChannelId().matches("\\d+");
+            logger.info("Discord report channel configured: {}.",
+                    reportChannelConfigured ? "yes" : "no");
             database = new Database(dataDirectory.resolve("linked-accounts.sqlite"));
             CodeCacheManager codeCache = new CodeCacheManager();
             botManager = new BotManager(config, logger);
@@ -66,6 +74,34 @@ public final class VoiceNationDiscord {
             rankSyncManager = new RankSyncManager(config, database, botManager, luckPerms, logger);
 
             botManager.start(database, codeCache, rankSyncManager, server, luckPerms);
+            boolean reportListenerActive = false;
+            VoiceNationCoreAPI coreAPI = null;
+            ReportReviewListener listener = null;
+            try {
+                if (server.getPluginManager().isLoaded("voicenation-core")) {
+                    coreAPI = VoiceNationCoreAPI.get();
+                    if (coreAPI == null) {
+                        throw new IllegalStateException("VoiceNation-Core API is not initialized");
+                    }
+                    listener = new ReportReviewListener(config, botManager, logger);
+                    coreAPI.registerReportListener(listener);
+                    botManager.addEventListener(listener);
+                    voiceNationCoreAPI = coreAPI;
+                    reportReviewListener = listener;
+                    reportListenerActive = true;
+                }
+            } catch (Throwable throwable) {
+                if (coreAPI != null && listener != null) {
+                    try {
+                        coreAPI.unregisterReportListener(listener);
+                    } catch (Throwable cleanupError) {
+                        throwable.addSuppressed(cleanupError);
+                    }
+                }
+                logger.warn("VoiceNation-Core is not available or failed to initialize; Discord report review "
+                        + "buttons will be disabled.", throwable);
+            }
+            logger.info("VoiceNation-Core ReportListener active: {}.", reportListenerActive ? "yes" : "no");
             if (botManager.chatListener() != null) {
                 if (server.getPluginManager().isLoaded("carbonchat")) {
                     carbonChatBridge = createCarbonChatBridge(botManager.chatListener());
@@ -103,6 +139,11 @@ public final class VoiceNationDiscord {
     }
 
     private void closeResources() {
+        if (voiceNationCoreAPI != null && reportReviewListener != null) {
+            voiceNationCoreAPI.unregisterReportListener(reportReviewListener);
+            voiceNationCoreAPI = null;
+            reportReviewListener = null;
+        }
         if (cleanupTask != null) {
             cleanupTask.cancel();
             cleanupTask = null;
