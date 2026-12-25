@@ -22,6 +22,7 @@ public final class DiscordAuditLogListener implements AuditLogListener {
     private static final Color BAN_COLOR = new Color(0xE74C3C);
     private static final Color MUTE_COLOR = new Color(0xE67E22);
     private static final Color WARN_COLOR = new Color(0xF1C40F);
+    private static final Color KICK_COLOR = new Color(0xFFA500);
     private static final Color CLOSED_COLOR = new Color(0x2ECC71);
 
     private final PluginConfig config;
@@ -130,6 +131,7 @@ public final class DiscordAuditLogListener implements AuditLogListener {
                     case "BAN" -> BAN_COLOR;
                     case "MUTE" -> MUTE_COLOR;
                     case "WARN" -> WARN_COLOR;
+                    case "KICK" -> KICK_COLOR;
                     default -> Color.GRAY;
                 };
                 yield new AuditPresentation("Punishment Applied: " + type, type, color);

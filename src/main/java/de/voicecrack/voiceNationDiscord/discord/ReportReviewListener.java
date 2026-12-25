@@ -37,7 +37,7 @@ public final class ReportReviewListener extends ListenerAdapter implements Repor
             "Report review is temporarily unavailable. Please try again later.";
     private static final String CHAT_LOG_FILE_NAME = "report-chat-log.txt";
     private static final List<String> PUNISHMENT_CATEGORIES =
-            List.of("chat_minor", "toxicity", "advertising", "bugusing", "cheating");
+            List.of("chat_minor", "toxicity", "advertising", "bugusing", "cheating", "ban_evasion");
     private static final Emoji REVIEW_EMOJI = Emoji.fromUnicode("\uD83D\uDD0D");
     private static final int MAX_EMBED_LENGTH = 5900;
 
@@ -448,6 +448,7 @@ public final class ReportReviewListener extends ListenerAdapter implements Repor
                 .addOption("Punish: Advertising", "punish:advertising")
                 .addOption("Punish: Bug Abuse", "punish:bugusing")
                 .addOption("Punish: Cheating", "punish:cheating")
+                .addOption("Punish: Ban Evasion", "punish:ban_evasion")
                 .addOption("Deny Report (No Violation)", "deny")
                 .build();
     }
