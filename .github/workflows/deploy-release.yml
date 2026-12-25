@@ -12,8 +12,16 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout VoiceNation-DiscordLink
         uses: actions/checkout@v4
+        with:
+          path: VoiceNation-DiscordLink
+
+      - name: Checkout VoiceNation-Core (for API dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: VoiceNation-net/VoiceNation-Core
+          path: VoiceNation-Core
 
       - name: Set up Java 25 (Temurin)
         uses: actions/setup-java@v4
@@ -26,22 +34,21 @@ jobs:
         with:
           gradle-version: '9.7.0'
 
+      - name: Build VoiceNation-Core API JAR
+        working-directory: VoiceNation-Core
+        run: gradle jar --no-daemon
+
       - name: Run tests & build shadowJar
-        run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew test shadowJar --no-daemon
-          else
-            gradle test shadowJar --no-daemon
-          fi
+        working-directory: VoiceNation-DiscordLink
+        run: gradle test shadowJar --no-daemon
 
       - name: Upload built JAR artifact
         uses: actions/upload-artifact@v4
         with:
           name: plugin-jar
           path: |
-            build/libs/*.jar
-            !build/libs/*-plain.jar
+            VoiceNation-DiscordLink/build/libs/*.jar
+            !VoiceNation-DiscordLink/build/libs/*-plain.jar
 
   github-release:
     needs: build-and-test
