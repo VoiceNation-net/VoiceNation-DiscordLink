@@ -34,7 +34,7 @@ import java.time.Duration;
 @Plugin(
         id = "voicenation-discord",
         name = "VoiceNation Discord",
-        version = "1.1.0",
+        version = "1.2.0",
         dependencies = {
                 @Dependency(id = "luckperms"),
                 @Dependency(id = "voicenation-core", optional = true),
@@ -116,7 +116,7 @@ public final class VoiceNationDiscord {
                         throw new IllegalStateException("VoiceNation-Core API is not initialized");
                     }
                     registeredAuditListener =
-                            new DiscordAuditLogListener(config, botManager, auditCoreAPI, server, logger);
+                            new DiscordAuditLogListener(config, botManager, server, logger);
                     auditCoreAPI.registerAuditLogListener(registeredAuditListener);
                     auditLogCoreAPI = auditCoreAPI;
                     auditLogListener = registeredAuditListener;

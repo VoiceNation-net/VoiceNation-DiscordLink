@@ -332,7 +332,8 @@ public final class ReportReviewListener extends ListenerAdapter implements Repor
         usedCharacters += addField(builder, "Reporter", report.reporterName());
         usedCharacters += addField(builder, "Server", report.serverName());
         usedCharacters += addField(builder, "Reason", report.reason());
-        fieldCount += 4;
+        usedCharacters += addField(builder, "Evidence", report.evidence());
+        fieldCount += 5;
 
         if (report.replayId() != null && !report.replayId().isBlank()) {
             usedCharacters += addField(builder, "Replay ID", report.replayId());

@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "de.voicecrack"
-version = "1.1.0"
+version = "1.2.0"
 
 repositories {
     mavenCentral()
@@ -23,7 +23,7 @@ configurations.configureEach {
 
 dependencies {
     compileOnly("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
-    compileOnly(files("../VoiceNation-Core/build/libs/VoiceNation-Core-1.1.0.jar"))
+    compileOnly(files("../VoiceNation-Core/build/libs/VoiceNation-Core-1.2.0.jar"))
     annotationProcessor("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
 
     implementation("net.dv8tion:JDA:5.3.0") {

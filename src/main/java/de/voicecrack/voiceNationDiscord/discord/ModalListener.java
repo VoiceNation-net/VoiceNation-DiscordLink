@@ -16,7 +16,6 @@ import net.dv8tion.jda.api.interactions.components.text.TextInputStyle;
 import net.dv8tion.jda.api.interactions.modals.Modal;
 import org.slf4j.Logger;
 
-import java.awt.Color;
 import java.util.Optional;
 
 public final class ModalListener extends ListenerAdapter {

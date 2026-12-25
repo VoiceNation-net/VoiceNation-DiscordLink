@@ -3,7 +3,6 @@ package de.voicecrack.voiceNationDiscord.discord;
 import com.velocitypowered.api.proxy.ProxyServer;
 import de.voicecrack.voiceNationCore.api.AuditLogEntry;
 import de.voicecrack.voiceNationCore.api.AuditLogListener;
-import de.voicecrack.voiceNationCore.api.VoiceNationCoreAPI;
 import de.voicecrack.voiceNationDiscord.config.PluginConfig;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
@@ -27,15 +26,12 @@ public final class DiscordAuditLogListener implements AuditLogListener {
 
     private final PluginConfig config;
     private final BotManager botManager;
-    private final VoiceNationCoreAPI coreAPI;
     private final ProxyServer server;
     private final Logger logger;
 
-    public DiscordAuditLogListener(PluginConfig config, BotManager botManager, VoiceNationCoreAPI coreAPI,
-                                   ProxyServer server, Logger logger) {
+    public DiscordAuditLogListener(PluginConfig config, BotManager botManager, ProxyServer server, Logger logger) {
         this.config = config;
         this.botManager = botManager;
-        this.coreAPI = coreAPI;
         this.server = server;
         this.logger = logger;
     }
@@ -45,40 +41,7 @@ public final class DiscordAuditLogListener implements AuditLogListener {
         if (config.auditLogChannelId() == null || config.auditLogChannelId().isBlank()) {
             return;
         }
-        if (entry.action() == AuditLogEntry.Action.REPORT_ACCEPTED
-                || entry.action() == AuditLogEntry.Action.REPORT_DENIED) {
-            sendReportAudit(entry);
-            return;
-        }
-        sendAuditEmbed(entry, entry.proof());
-    }
-
-    private void sendReportAudit(AuditLogEntry entry) {
-        if (entry.proof() != null && !entry.proof().isBlank()) {
-            sendAuditEmbed(entry, entry.proof());
-            return;
-        }
-        if (entry.reportId() == null) {
-            sendAuditEmbed(entry, null);
-            return;
-        }
-
-        try {
-            coreAPI.getReport(entry.reportId()).whenComplete((report, error) -> {
-                if (error != null) {
-                    logger.error("Could not retrieve report #{} evidence for the Discord audit log.",
-                            entry.reportId(), error);
-                    sendAuditEmbed(entry, null);
-                    return;
-                }
-                String evidence = report == null || report.isEmpty() ? null : report.get().replayId();
-                sendAuditEmbed(entry, evidence);
-            });
-        } catch (RuntimeException exception) {
-            logger.error("Could not retrieve report #{} evidence for the Discord audit log.",
-                    entry.reportId(), exception);
-            sendAuditEmbed(entry, null);
-        }
+        sendAuditEmbed(entry, entry.evidence());
     }
 
     private void sendAuditEmbed(AuditLogEntry entry, String evidence) {

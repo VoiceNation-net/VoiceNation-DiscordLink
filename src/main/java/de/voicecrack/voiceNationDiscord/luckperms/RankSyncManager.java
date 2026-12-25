@@ -6,7 +6,6 @@ import de.voicecrack.voiceNationDiscord.database.LinkedAccount;
 import de.voicecrack.voiceNationDiscord.discord.BotManager;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.entities.Guild;
-import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.model.group.Group;
