@@ -15,9 +15,11 @@ import de.voicecrack.voiceNationDiscord.config.PluginConfig;
 import de.voicecrack.voiceNationDiscord.database.Database;
 import de.voicecrack.voiceNationDiscord.discord.BotManager;
 import de.voicecrack.voiceNationDiscord.discord.ChatListener;
+import de.voicecrack.voiceNationDiscord.discord.DiscordAuditLogListener;
 import de.voicecrack.voiceNationDiscord.discord.ReportReviewListener;
 import de.voicecrack.voiceNationDiscord.luckperms.RankSyncManager;
 import de.voicecrack.voiceNationDiscord.utils.CodeCacheManager;
+import de.voicecrack.voiceNationCore.api.AuditLogListener;
 import de.voicecrack.voiceNationCore.api.VoiceNationCoreAPI;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
@@ -52,6 +54,8 @@ public final class VoiceNationDiscord {
     private ScheduledTask cleanupTask;
     private VoiceNationCoreAPI voiceNationCoreAPI;
     private ReportReviewListener reportReviewListener;
+    private VoiceNationCoreAPI auditLogCoreAPI;
+    private AuditLogListener auditLogListener;
 
     @Inject
     public VoiceNationDiscord(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
@@ -102,6 +106,33 @@ public final class VoiceNationDiscord {
                         + "buttons will be disabled.", throwable);
             }
             logger.info("VoiceNation-Core ReportListener active: {}.", reportListenerActive ? "yes" : "no");
+            boolean auditLogListenerActive = false;
+            VoiceNationCoreAPI auditCoreAPI = null;
+            AuditLogListener registeredAuditListener = null;
+            try {
+                if (server.getPluginManager().isLoaded("voicenation-core")) {
+                    auditCoreAPI = VoiceNationCoreAPI.get();
+                    if (auditCoreAPI == null) {
+                        throw new IllegalStateException("VoiceNation-Core API is not initialized");
+                    }
+                    registeredAuditListener =
+                            new DiscordAuditLogListener(config, botManager, auditCoreAPI, server, logger);
+                    auditCoreAPI.registerAuditLogListener(registeredAuditListener);
+                    auditLogCoreAPI = auditCoreAPI;
+                    auditLogListener = registeredAuditListener;
+                    auditLogListenerActive = true;
+                }
+            } catch (Throwable throwable) {
+                if (auditCoreAPI != null && registeredAuditListener != null) {
+                    try {
+                        auditCoreAPI.unregisterAuditLogListener(registeredAuditListener);
+                    } catch (Throwable cleanupError) {
+                        throwable.addSuppressed(cleanupError);
+                    }
+                }
+                logger.warn("VoiceNation-Core audit logging could not be initialized.", throwable);
+            }
+            logger.info("VoiceNation-Core AuditLogListener active: {}.", auditLogListenerActive ? "yes" : "no");
             if (botManager.chatListener() != null) {
                 if (server.getPluginManager().isLoaded("carbonchat")) {
                     carbonChatBridge = createCarbonChatBridge(botManager.chatListener());
@@ -139,6 +170,15 @@ public final class VoiceNationDiscord {
     }
 
     private void closeResources() {
+        if (auditLogCoreAPI != null && auditLogListener != null) {
+            try {
+                auditLogCoreAPI.unregisterAuditLogListener(auditLogListener);
+            } catch (Throwable throwable) {
+                logger.warn("Could not unregister the VoiceNation-Core audit listener.", throwable);
+            }
+            auditLogCoreAPI = null;
+            auditLogListener = null;
+        }
         if (voiceNationCoreAPI != null && reportReviewListener != null) {
             voiceNationCoreAPI.unregisterReportListener(reportReviewListener);
             voiceNationCoreAPI = null;

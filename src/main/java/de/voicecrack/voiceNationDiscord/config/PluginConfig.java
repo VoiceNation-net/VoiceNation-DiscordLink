@@ -31,6 +31,7 @@ public final class PluginConfig {
     private final String linkChannelId;
     private final String chatChannelId;
     private final String reportChannelId;
+    private final String auditLogChannelId;
     private final List<String> staffRoleIds;
     private final String verifiedRoleId;
     private final String inviteUrl;
@@ -43,6 +44,7 @@ public final class PluginConfig {
         linkChannelId = value(values, "link-channel-id", "YOUR_LINK_CHANNEL_ID");
         chatChannelId = value(values, "chat-channel-id", "YOUR_CHAT_CHANNEL_ID");
         reportChannelId = value(values, "report-channel-id", "YOUR_REPORT_CHANNEL_ID");
+        auditLogChannelId = value(values, "audit-log-channel-id", "");
         staffRoleIds = stringList(values.get("staff-role-ids"));
         verifiedRoleId = value(values, "verified-role-id", "YOUR_VERIFIED_ROLE_ID");
         inviteUrl = value(values, "discord-invite-url", "https://discord.voicenation.net");
@@ -89,6 +91,10 @@ public final class PluginConfig {
             additions.append("staff-role-ids:\n")
                     .append("  - \"DISCORD_ROLE_ID_STAFF\"\n");
             values.put("staff-role-ids", List.of("DISCORD_ROLE_ID_STAFF"));
+        }
+        if (!source.containsKey("audit-log-channel-id")) {
+            additions.append("audit-log-channel-id: \"\"\n");
+            values.put("audit-log-channel-id", "");
         }
         if (additions.isEmpty()) {
             return;
@@ -168,6 +174,10 @@ public final class PluginConfig {
 
     public String reportChannelId() {
         return reportChannelId;
+    }
+
+    public String auditLogChannelId() {
+        return auditLogChannelId;
     }
 
     public List<String> staffRoleIds() {

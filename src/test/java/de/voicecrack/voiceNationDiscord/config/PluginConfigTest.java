@@ -34,11 +34,13 @@ class PluginConfigTest {
         assertEquals("456", config.linkChannelId());
         assertEquals("789", config.chatChannelId());
         assertEquals("YOUR_REPORT_CHANNEL_ID", config.reportChannelId());
+        assertEquals("", config.auditLogChannelId());
         assertEquals(List.of("DISCORD_ROLE_ID_STAFF"), config.staffRoleIds());
 
         String migrated = Files.readString(configFile, StandardCharsets.UTF_8);
         assertTrue(migrated.startsWith(original));
         assertTrue(migrated.contains("report-channel-id: \"YOUR_REPORT_CHANNEL_ID\""));
+        assertTrue(migrated.contains("audit-log-channel-id: \"\""));
         assertTrue(migrated.contains("staff-role-ids:\n  - \"DISCORD_ROLE_ID_STAFF\""));
 
         PluginConfig.load(dataDirectory);
@@ -55,6 +57,7 @@ class PluginConfigTest {
                 link-channel-id: "456"
                 chat-channel-id: "789"
                 report-channel-id: "321"
+                audit-log-channel-id: "654"
                 staff-role-ids:
                   - "654"
                   - "987"
@@ -64,6 +67,7 @@ class PluginConfigTest {
         PluginConfig config = PluginConfig.load(dataDirectory);
 
         assertEquals("321", config.reportChannelId());
+        assertEquals("654", config.auditLogChannelId());
         assertEquals(List.of("654", "987"), config.staffRoleIds());
         assertEquals(original, Files.readString(configFile, StandardCharsets.UTF_8));
     }

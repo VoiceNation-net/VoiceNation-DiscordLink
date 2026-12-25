@@ -4,6 +4,9 @@ plugins {
     id("xyz.jpenilla.run-velocity") version "3.1.0"
 }
 
+group = "de.voicecrack"
+version = "1.1.0"
+
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
@@ -52,6 +55,7 @@ tasks {
     }
 
     shadowJar {
+        archiveBaseName.set("VoiceNation-DiscordLink")
         archiveClassifier.set("")
         mergeServiceFiles()
         relocate("net.dv8tion.jda", "de.voicecrack.voiceNationDiscord.libs.jda")
