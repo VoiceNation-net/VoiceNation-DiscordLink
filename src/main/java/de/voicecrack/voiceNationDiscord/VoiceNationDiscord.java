@@ -20,6 +20,7 @@ import de.voicecrack.voiceNationDiscord.discord.ReportReviewListener;
 import de.voicecrack.voiceNationDiscord.luckperms.RankSyncManager;
 import de.voicecrack.voiceNationDiscord.utils.CodeCacheManager;
 import de.voicecrack.voiceNationCore.api.AuditLogListener;
+import de.voicecrack.voiceNationCore.api.BanEvasionAlertListener;
 import de.voicecrack.voiceNationCore.api.VoiceNationCoreAPI;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
@@ -34,7 +35,7 @@ import java.time.Duration;
 @Plugin(
         id = "voicenation-discord",
         name = "VoiceNation Discord",
-        version = "1.2.0",
+        version = "1.3.0",
         dependencies = {
                 @Dependency(id = "luckperms"),
                 @Dependency(id = "voicenation-core", optional = true),
@@ -56,6 +57,8 @@ public final class VoiceNationDiscord {
     private ReportReviewListener reportReviewListener;
     private VoiceNationCoreAPI auditLogCoreAPI;
     private AuditLogListener auditLogListener;
+    private VoiceNationCoreAPI banEvasionCoreAPI;
+    private BanEvasionAlertListener banEvasionAlertListener;
 
     @Inject
     public VoiceNationDiscord(ProxyServer server, Logger logger, @DataDirectory Path dataDirectory) {
@@ -115,11 +118,15 @@ public final class VoiceNationDiscord {
                     if (auditCoreAPI == null) {
                         throw new IllegalStateException("VoiceNation-Core API is not initialized");
                     }
-                    registeredAuditListener =
+                    DiscordAuditLogListener discordAuditListener =
                             new DiscordAuditLogListener(config, botManager, server, logger);
+                    registeredAuditListener = discordAuditListener;
                     auditCoreAPI.registerAuditLogListener(registeredAuditListener);
+                    auditCoreAPI.registerBanEvasionAlertListener(discordAuditListener);
                     auditLogCoreAPI = auditCoreAPI;
                     auditLogListener = registeredAuditListener;
+                    banEvasionCoreAPI = auditCoreAPI;
+                    banEvasionAlertListener = discordAuditListener;
                     auditLogListenerActive = true;
                 }
             } catch (Throwable throwable) {
@@ -178,6 +185,11 @@ public final class VoiceNationDiscord {
             }
             auditLogCoreAPI = null;
             auditLogListener = null;
+        }
+        if (banEvasionCoreAPI != null && banEvasionAlertListener != null) {
+            banEvasionCoreAPI.unregisterBanEvasionAlertListener(banEvasionAlertListener);
+            banEvasionCoreAPI = null;
+            banEvasionAlertListener = null;
         }
         if (voiceNationCoreAPI != null && reportReviewListener != null) {
             voiceNationCoreAPI.unregisterReportListener(reportReviewListener);

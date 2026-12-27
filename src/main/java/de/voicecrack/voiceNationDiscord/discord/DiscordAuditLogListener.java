@@ -3,6 +3,8 @@ package de.voicecrack.voiceNationDiscord.discord;
 import com.velocitypowered.api.proxy.ProxyServer;
 import de.voicecrack.voiceNationCore.api.AuditLogEntry;
 import de.voicecrack.voiceNationCore.api.AuditLogListener;
+import de.voicecrack.voiceNationCore.api.BanEvasionAlert;
+import de.voicecrack.voiceNationCore.api.BanEvasionAlertListener;
 import de.voicecrack.voiceNationDiscord.config.PluginConfig;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
@@ -17,7 +19,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.UUID;
 
-public final class DiscordAuditLogListener implements AuditLogListener {
+public final class DiscordAuditLogListener implements AuditLogListener, BanEvasionAlertListener {
     private static final UUID DISCORD_MODERATOR_UUID = new UUID(0L, 0L);
     private static final Color BAN_COLOR = new Color(0xE74C3C);
     private static final Color MUTE_COLOR = new Color(0xE67E22);
@@ -43,6 +45,26 @@ public final class DiscordAuditLogListener implements AuditLogListener {
             return;
         }
         sendAuditEmbed(entry, entry.evidence());
+    }
+
+    @Override
+    public void onBanEvasionAlert(BanEvasionAlert alert) {
+        TextChannel channel = auditLogChannel();
+        if (channel == null) return;
+        MessageEmbed embed = new EmbedBuilder()
+                .setTitle("Possible Ban Evasion")
+                .setColor(new Color(0xFF8C00))
+                .addField("Suspected player", field(alert.suspectedName())
+                        + "\n`" + field(alert.suspectedUuid()) + "`", false)
+                .addField("Banned alternate", field(alert.bannedName())
+                        + "\n`" + field(alert.bannedUuid()) + "`", false)
+                .addField("IP address", "`" + field(alert.ipAddress()) + "`", true)
+                .setTimestamp(Instant.ofEpochMilli(alert.occurredAt()).atOffset(ZoneOffset.UTC))
+                .build();
+        channel.sendMessageEmbeds(embed).queue(
+                ignored -> {},
+                error -> logger.error("Could not send ban-evasion alert to Discord channel {}.",
+                        channel.getId(), error));
     }
 
     private void sendAuditEmbed(AuditLogEntry entry, String evidence) {
